@@ -56,7 +56,12 @@ public class PsdFragment extends Fragment {
 
     private void initView() {
         fragmentPsdBinding.btnJson.setOnClickListener(v -> {
-            String json=ClipboardUtils.getText(getContext()).toString();
+            CharSequence charSequence=ClipboardUtils.getText(getContext());
+            if (charSequence==null){
+                Toast.makeText(getContext(),"粘贴板没有内容",Toast.LENGTH_SHORT).show();
+                return;
+            }
+            String json=charSequence.toString();
             Gson gson=new Gson();
             UserBean2 userBean2=null;
             try {
