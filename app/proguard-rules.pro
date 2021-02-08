@@ -44,3 +44,11 @@
 #-keep class com.google.gson.examples.android.model.** { *; }
 #这里改成自己的gson的bean 最重要的就是这里了
 -keep class com.example.passwordmanager.db.*{*;}
+
+-keepclasseswithmembernames class com.Ohuang.ilivedata.* {*;}
+-keepclasseswithmembernames class androidx.lifecycle.*{*;}
+-keepclasseswithmembernames class androidx.arch.core.*{*;}
+-keepclasseswithmembernames class android.arch.core.* { *; }
+-keepclasseswithmembernames class android.arch.lifecycle.* { *; }
+
+

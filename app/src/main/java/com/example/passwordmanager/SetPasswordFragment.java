@@ -9,7 +9,9 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
+
 import com.Ohuang.ilivedata.LiveDataBus;
+import com.Ohuang.ilivedata.MyLiveData;
 import com.example.passwordmanager.databinding.FragmentSetPasswordBinding;
 import com.example.util.base_util.SPUtil;
 
@@ -47,7 +49,7 @@ public class SetPasswordFragment extends Fragment {
                 return;
             }
             savePassword(s1);
-            LiveDataBus.get().with("startFg",Fragment.class).setValue(new LoginFragment());
+            MyLiveData.getInstance().with("startFg",Fragment.class).setValue(new LoginFragment());
 
         });
     }

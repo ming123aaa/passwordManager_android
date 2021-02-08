@@ -9,7 +9,9 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
+
 import com.Ohuang.ilivedata.LiveDataBus;
+import com.Ohuang.ilivedata.MyLiveData;
 import com.example.passwordmanager.databinding.FragmentRechangePsdBinding;
 import com.example.util.base_util.SPUtil;
 
@@ -66,7 +68,7 @@ public class rechangePsdFragment extends Fragment {
 
             SPUtil.put(getContext(),"password",psd);
 
-            LiveDataBus.get().with("startFg",Fragment.class).setValue(new LoginFragment());
+            MyLiveData.getInstance().with("startFg",Fragment.class).setValue(new LoginFragment());
 
         });
     }
