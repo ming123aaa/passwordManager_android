@@ -47,8 +47,7 @@
 
 -keepclasseswithmembernames class com.Ohuang.ilivedata.* {*;}
 -keepclasseswithmembernames class androidx.lifecycle.*{*;}
--keepclasseswithmembernames class androidx.arch.core.*{*;}
--keepclasseswithmembernames class android.arch.core.* { *; }
--keepclasseswithmembernames class android.arch.lifecycle.* { *; }
+-keepclasseswithmembernames class androidx.arch.core.internal.*{*;}
+
 
 

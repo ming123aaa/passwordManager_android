@@ -30,16 +30,15 @@ public class MainActivity extends BaseActivity {
         MyLiveData.getInstance().with("startFg", Fragment.class).observe(this, new Observer<Fragment>() {
             @Override
             public void onChanged(Fragment fragment) {
-                Log.e(TAG, "onChanged: ");
+
                 startFragment(fragment);
             }
         });
-//        fragment=getSupportFragmentManager().findFragmentById(R.id.frame_main);
-//        getSupportFragmentManager().beginTransaction().remove(fragment);
+        fragment=getSupportFragmentManager().findFragmentById(R.id.frame_main);
 
-        Log.e(TAG, "onCreate: ");
-        showFirstFragment();
-
+        if (fragment==null) {
+            showFirstFragment();
+        }
 
     }
 

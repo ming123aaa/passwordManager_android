@@ -47,6 +47,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="name:"
+                android:textColor="@color/textColor"
                 android:textSize="@dimen/font_size_18"
                 android:layout_marginTop="@dimen/widget_size_15"
                 android:layout_marginLeft="@dimen/widget_size_10"
@@ -64,7 +65,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:hint="设置一个name"
-
+                    android:textColor="@color/textColor"
                     android:maxLength="20" />
 
             </com.google.android.material.textfield.TextInputLayout>
@@ -73,6 +74,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="账号:"
+                android:textColor="@color/textColor"
                 android:textSize="@dimen/font_size_18"
                 android:layout_marginTop="@dimen/widget_size_15"
                 android:layout_marginLeft="@dimen/widget_size_10"
@@ -90,6 +92,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:hint="输入账号"
+                    android:textColor="@color/textColor"
                     android:maxLength="20" />
 
             </com.google.android.material.textfield.TextInputLayout>
@@ -98,6 +101,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="密码:"
+                android:textColor="@color/textColor"
                 android:textSize="@dimen/font_size_18"
                 android:layout_marginTop="@dimen/widget_size_15"
                 android:layout_marginLeft="@dimen/widget_size_10"
@@ -115,6 +119,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:hint="输入密码"
+                    android:textColor="@color/textColor"
                     android:maxLength="20" />
 
             </com.google.android.material.textfield.TextInputLayout>
@@ -124,6 +129,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="其他内容:"
+                android:textColor="@color/textColor"
                 android:textSize="@dimen/font_size_18"
                 android:layout_marginTop="@dimen/widget_size_15"
                 android:layout_marginLeft="@dimen/widget_size_10"
@@ -138,6 +144,7 @@
                 android:maxLength="400"
                 android:maxLines="20"
                 android:padding="@dimen/widget_size_20"
+                android:textColor="@color/textColor"
                 android:background="@drawable/edit_background"
                 android:minHeight="@dimen/widget_size_400"
                 app:layout_constraintTop_toBottomOf="@id/tv_qtnl"

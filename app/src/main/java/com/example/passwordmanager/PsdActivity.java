@@ -28,8 +28,9 @@ public class PsdActivity extends BaseActivity {
         psdFragment= (PsdFragment) getSupportFragmentManager().findFragmentById(R.id.frame_psd);
         if (psdFragment==null){
             psdFragment=new PsdFragment();
+            getSupportFragmentManager().beginTransaction().add(R.id.frame_psd, psdFragment).commit();
         }
-        getSupportFragmentManager().beginTransaction().add(R.id.frame_psd, psdFragment).commit();
+
     }
 
     public boolean isAdd() {

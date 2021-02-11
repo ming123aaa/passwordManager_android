@@ -41,6 +41,7 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:hint="请输入密码"
+            android:textColor="@color/textColor"
             android:inputType="textPassword"
             android:maxLength="10" />
 
@@ -64,6 +65,7 @@
         android:layout_marginHorizontal="@dimen/widget_size_8"
         android:layout_marginBottom="@dimen/widget_size_50"
         android:text="忘记密码"
+        android:textColor="@color/textColor"
         app:layout_constraintHorizontal_chainStyle="packed"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintLeft_toLeftOf="parent"
@@ -77,6 +79,7 @@
         android:layout_marginHorizontal="@dimen/widget_size_8"
         android:layout_marginBottom="@dimen/widget_size_50"
         android:text="更改密码"
+        android:textColor="@color/textColor"
         app:layout_constraintHorizontal_chainStyle="packed"
         app:layout_constraintBottom_toBottomOf="parent"
 

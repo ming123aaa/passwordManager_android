@@ -63,6 +63,7 @@
             android:layout_height="match_parent"
             android:inputType="textPassword"
             android:maxLength="10"
+            android:textColor="@color/textColor"
             android:hint="请输入正确的密码可解除锁定" />
 
     </com.google.android.material.textfield.TextInputLayout>

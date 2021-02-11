@@ -40,6 +40,7 @@
             android:layout_height="match_parent"
             android:inputType="textPassword"
             android:maxLength="10"
+            android:textColor="@color/textColor"
             android:hint="请输入输入旧密码" />
 
     </com.google.android.material.textfield.TextInputLayout>
@@ -59,6 +60,7 @@
             android:layout_height="match_parent"
             android:inputType="textPassword"
             android:maxLength="10"
+            android:textColor="@color/textColor"
             android:hint="请设置一个密码" />
 
     </com.google.android.material.textfield.TextInputLayout>
@@ -78,6 +80,7 @@
             android:layout_height="match_parent"
             android:hint="确认密码"
             android:maxLength="10"
+            android:textColor="@color/textColor"
             android:inputType="textPassword"/>
 
     </com.google.android.material.textfield.TextInputLayout>
