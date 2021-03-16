@@ -9,16 +9,21 @@ import androidx.lifecycle.Observer;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Message;
+import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.CheckBox;
 import android.widget.CompoundButton;
 import android.widget.ImageView;
+import android.widget.SearchView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -41,7 +46,7 @@ import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-public class ListActivity extends AppCompatActivity {
+public class ListActivity extends BaseActivity {
     private ActivityListBinding activityListBinding;
     private RecyclerView recyclerView;
     private Adapter mAdapter;
@@ -71,6 +76,11 @@ public class ListActivity extends AppCompatActivity {
         });
 
 
+        activityListBinding.searchView.setSubmitButtonEnabled(true);
+        activityListBinding.searchView.setIconifiedByDefault(false);
+        searchViewEvent();
+
+
         QMUIRVItemSwipeAction swipeAction = new QMUIRVItemSwipeAction(true, new QMUIRVItemSwipeAction.Callback() {
             @Override
             public void onSwiped(@NonNull RecyclerView.ViewHolder viewHolder, int direction) {
@@ -90,11 +100,11 @@ public class ListActivity extends AppCompatActivity {
                     showDeleteDialog(userBeanList.get(selected.getAdapterPosition()).getId());//弹出对话框
                     swipeAction.clear();
                 }
-                if (action==mAdapter.mWriteReviewAction){
-                    Intent intent=new Intent(ListActivity.this,PsdActivity.class);
-                    intent.putExtra("isAdd",false);
+                if (action == mAdapter.mWriteReviewAction) {
+                    Intent intent = new Intent(ListActivity.this, PsdActivity.class);
+                    intent.putExtra("isAdd", false);
                     startActivity(intent);
-                    MyLiveData.getInstance().with("UserBean",UserBean.class)
+                    MyLiveData.getInstance().with("UserBean", UserBean.class)
                             .setValue(userBeanList.get(selected.getAdapterPosition()));//传参
                     swipeAction.clear();
                 }
@@ -114,34 +124,98 @@ public class ListActivity extends AppCompatActivity {
 
     }
 
-    private void initEvent() {
-
-        executorService.execute(new Runnable() {
+    private void searchViewEvent() {
+        activityListBinding.searchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
             @Override
-            public void run() {
-                listLiveData = AppDatabase.getInstance(getApplicationContext()).getUserDao().loadLiveDataOfAllUserBean();
-                ListActivity.this.runOnUiThread(new Runnable() {
+            public boolean onQueryTextSubmit(String query) {
+                if (handler.hasMessages(1)){
+                    handler.removeMessages(1);
+                }
+                executorService.execute(new Runnable() {
                     @Override
                     public void run() {
-                        listLiveData.observeForever(new Observer<List<UserBean>>() {
+                        listLiveData = AppDatabase.getInstance(getApplicationContext()).getUserDao().getUserBeanForName(query);
+                        ListActivity.this.runOnUiThread(new Runnable() {
                             @Override
-                            public void onChanged(List<UserBean> userBeans) {
-                                liveData.postValue(userBeans);
+                            public void run() {
+                                listLiveData.observeForever(new Observer<List<UserBean>>() {
+                                    @Override
+                                    public void onChanged(List<UserBean> userBeans) {
+                                        liveData.postValue(userBeans);
+                                    }
+                                });
                             }
                         });
                     }
                 });
+
+                return false;
+            }
+
+            @Override
+            public boolean onQueryTextChange(String newText) {
+                if (handler.hasMessages(1)){
+                    handler.removeMessages(1);
+                }
+                if (TextUtils.isEmpty(newText)) {
+                    loadAllData();
+                } else {
+                    Message message=new Message();
+                    message.what=1;
+                    message.obj=newText;
+                    handler.sendMessageDelayed(message,1500);
+
+                }
+                return false;
             }
         });
+    }
+
+
+    private Handler handler = new Handler(new Handler.Callback() {
+        @Override
+        public boolean handleMessage(@NonNull Message msg) {
+            switch (msg.what){
+                case 1:
+                    String sName= (String) msg.obj;
+                    executorService.execute(new Runnable() {
+                        @Override
+                        public void run() {
+                            listLiveData = AppDatabase.getInstance(getApplicationContext()).getUserDao().vagueSearchForName(sName);
+                            ListActivity.this.runOnUiThread(new Runnable() {
+                                @Override
+                                public void run() {
+                                    listLiveData.observeForever(new Observer<List<UserBean>>() {
+                                        @Override
+                                        public void onChanged(List<UserBean> userBeans) {
+                                            liveData.postValue(userBeans);
+                                        }
+                                    });
+                                }
+                            });
+                        }
+                    });
+                    break;
+
+                default:break;
+            }
+
+            return true;
+        }
+    });
+
+    private void initEvent() {
+
+        loadAllData();
 
         liveData.observe(this, new Observer<List<UserBean>>() {
             @Override
             public void onChanged(List<UserBean> userBeans) {
-                userBeanList=userBeans;
+                userBeanList = userBeans;
                 mAdapter.setData(userBeanList);
-                if (userBeanList.size()==0){
-                    activityListBinding.emptyView.show("你还没有数据","点击左下角按钮添加");
-                }else {
+                if (userBeanList.size() == 0) {
+                    activityListBinding.emptyView.show("你还没有数据", "点击左下角按钮添加");
+                } else {
                     activityListBinding.emptyView.hide();
                 }
             }
@@ -164,6 +238,26 @@ public class ListActivity extends AppCompatActivity {
 
     }
 
+    private void loadAllData() {
+        executorService.execute(new Runnable() {
+            @Override
+            public void run() {
+                listLiveData = AppDatabase.getInstance(getApplicationContext()).getUserDao().loadLiveDataOfAllUserBean();
+                ListActivity.this.runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        listLiveData.observeForever(new Observer<List<UserBean>>() {
+                            @Override
+                            public void onChanged(List<UserBean> userBeans) {
+                                liveData.postValue(userBeans);
+                            }
+                        });
+                    }
+                });
+            }
+        });
+    }
+
 
     private void showDeleteDialog(int id) {
         QMUIDialogUtil.showMessageNegativeDialog(this, "删除", "是否删除该账号?", new QMUIDialogAction.ActionListener() {
@@ -172,7 +266,7 @@ public class ListActivity extends AppCompatActivity {
                 executorService.execute(new Runnable() {
                     @Override
                     public void run() {
-                   AppDatabase.getInstance(getApplicationContext()).getUserDao().deleteUserBean(new UserBean(id));
+                        AppDatabase.getInstance(getApplicationContext()).getUserDao().deleteUserBean(new UserBean(id));
                     }
                 });
                 dialog.dismiss();
@@ -246,7 +340,7 @@ public class ListActivity extends AppCompatActivity {
             TextView textView_psd = holder.itemView.findViewById(R.id.tv_password);
             ImageView imageView_copy_user = holder.itemView.findViewById(R.id.img_copy_user);
             ImageView imageView_copy_psd = holder.itemView.findViewById(R.id.img_copy_psd);
-            CheckBox checkBox_show=holder.itemView.findViewById(R.id.checkbox_show);
+            CheckBox checkBox_show = holder.itemView.findViewById(R.id.checkbox_show);
 
             textView_name.setText(mData.get(position).getName());
             textView_username.setText(mData.get(position).getUsername());
@@ -265,9 +359,9 @@ public class ListActivity extends AppCompatActivity {
             checkBox_show.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
                 @Override
                 public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
-                    if (isChecked){
+                    if (isChecked) {
                         textView_psd.setText(mData.get(position).getPassword());
-                    }else {
+                    } else {
                         textView_psd.setText("********");
                     }
                 }
@@ -278,6 +372,18 @@ public class ListActivity extends AppCompatActivity {
         @Override
         public int getItemCount() {
             return mData.size();
+        }
+    }
+
+    private Long time=0L;
+
+    @Override
+    public void onBackPressed() {
+        if (System.currentTimeMillis()-time<2000) {
+            super.onBackPressed();
+        }else {
+            time=System.currentTimeMillis();
+            Toast.makeText(ListActivity.this,"再按一下退出测序",Toast.LENGTH_SHORT).show();
         }
     }
 }

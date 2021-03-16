@@ -30,4 +30,11 @@ public interface UserDao {
     LiveData<List<UserBean>> loadLiveDataOfAllUserBean();
 
 
+    @Query("SELECT * FROM user WHERE name=:sname")
+    LiveData<List<UserBean>> getUserBeanForName(String sname);
+
+    @Query("SELECT * FROM user WHERE name Like '%'||:sname||'%'")
+    LiveData<List<UserBean>> vagueSearchForName(String sname);
+
+
 }
