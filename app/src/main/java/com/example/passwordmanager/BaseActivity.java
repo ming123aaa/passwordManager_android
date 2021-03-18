@@ -30,11 +30,23 @@ public class BaseActivity extends AppCompatActivity {
                 View v = getCurrentFocus();
                 if (isShouldHideKeyboard(v, ev)) {
                     hideKeyboard(v.getWindowToken());
+                    KeyboardIsHide();
                 }
             }
         }
         return super.dispatchTouchEvent(ev);
     }
+
+
+    /**
+     *每次键盘隐藏会调用
+     *
+     */
+    protected void KeyboardIsHide(){
+
+    }
+
+
     /**
      * 是否触摸edittext以外的隐藏软键盘
      *

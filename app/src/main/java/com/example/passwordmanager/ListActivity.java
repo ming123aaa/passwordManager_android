@@ -124,6 +124,12 @@ public class ListActivity extends BaseActivity {
 
     }
 
+    @Override
+    protected void KeyboardIsHide() {
+        super.KeyboardIsHide();
+        activityListBinding.searchView.clearFocus();
+    }
+
     private void searchViewEvent() {
         activityListBinding.searchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
             @Override
@@ -163,7 +169,7 @@ public class ListActivity extends BaseActivity {
                     Message message=new Message();
                     message.what=1;
                     message.obj=newText;
-                    handler.sendMessageDelayed(message,1500);
+                    handler.sendMessageDelayed(message,1000);
 
                 }
                 return false;
