@@ -29,11 +29,17 @@ public interface UserDao {
     @Query("SELECT * FROM user")
     LiveData<List<UserBean>> loadLiveDataOfAllUserBean();
 
+    @Query("SELECT id,name,username,password FROM user")
+    LiveData<List<UserBean>> loadLiveDataOfAllUser();
 
-    @Query("SELECT * FROM user WHERE name=:sname")
+    @Query("SELECT * FROM user WHERE id=:id")
+    UserBean getUserById(int id);
+
+
+    @Query("SELECT id,name,username,password FROM user WHERE name=:sname")
     LiveData<List<UserBean>> getUserBeanForName(String sname);
 
-    @Query("SELECT * FROM user WHERE name Like '%'||:sname||'%'")
+    @Query("SELECT id,name,username,password FROM user WHERE name Like '%'||:sname||'%'")
     LiveData<List<UserBean>> vagueSearchForName(String sname);
 
 

@@ -141,8 +141,8 @@
                 android:layout_marginTop="@dimen/widget_size_15"
                 android:layout_marginHorizontal="@dimen/widget_size_10"
                 android:gravity="left|top"
-                android:maxLength="400"
-                android:maxLines="20"
+                android:maxLength="1000"
+
                 android:padding="@dimen/widget_size_20"
                 android:textColor="@color/textColor"
                 android:background="@drawable/edit_background"

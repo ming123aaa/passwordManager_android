@@ -98,16 +98,22 @@ public class ListActivity extends BaseActivity {
 
                 if (action == mAdapter.mDeleteAction) {
                     showDeleteDialog(userBeanList.get(selected.getAdapterPosition()).getId());//弹出对话框
-                    swipeAction.clear();
+
                 }
                 if (action == mAdapter.mWriteReviewAction) {
-                    Intent intent = new Intent(ListActivity.this, PsdActivity.class);
-                    intent.putExtra("isAdd", false);
-                    startActivity(intent);
-                    MyLiveData.getInstance().with("UserBean", UserBean.class)
-                            .setValue(userBeanList.get(selected.getAdapterPosition()));//传参
-                    swipeAction.clear();
+                    executorService.execute(new Runnable() {
+                        @Override
+                        public void run() {
+                            UserBean userBean=AppDatabase.getInstance(getApplicationContext())
+                                    .getUserDao()
+                                    .getUserById(userBeanList.get(selected.getAdapterPosition()).getId());
+                            LiveDataBus.get().with("startPsdActivity",UserBean.class).postValue(userBean);
+                        }
+                    });
+
+
                 }
+                swipeAction.clear();
             }
         });
         swipeAction.attachToRecyclerView(recyclerView);
@@ -242,13 +248,25 @@ public class ListActivity extends BaseActivity {
             }
         });
 
+
+        LiveDataBus.get().with("startPsdActivity",UserBean.class).observe(this, new Observer<UserBean>() {
+            @Override
+            public void onChanged(UserBean userBean) {
+                Intent intent = new Intent(ListActivity.this, PsdActivity.class);
+                intent.putExtra("isAdd", false);
+                startActivity(intent);
+                MyLiveData.getInstance().with("UserBean", UserBean.class)
+                        .setValue(userBean);//传参
+            }
+        });
+
     }
 
     private void loadAllData() {
         executorService.execute(new Runnable() {
             @Override
             public void run() {
-                listLiveData = AppDatabase.getInstance(getApplicationContext()).getUserDao().loadLiveDataOfAllUserBean();
+                listLiveData = AppDatabase.getInstance(getApplicationContext()).getUserDao().loadLiveDataOfAllUser();
                 ListActivity.this.runOnUiThread(new Runnable() {
                     @Override
                     public void run() {
@@ -389,7 +407,7 @@ public class ListActivity extends BaseActivity {
             super.onBackPressed();
         }else {
             time=System.currentTimeMillis();
-            Toast.makeText(ListActivity.this,"再按一下退出测序",Toast.LENGTH_SHORT).show();
+            Toast.makeText(ListActivity.this,"再按一下退出程序",Toast.LENGTH_SHORT).show();
         }
     }
 }
