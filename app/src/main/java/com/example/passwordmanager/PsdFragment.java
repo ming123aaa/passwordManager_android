@@ -14,13 +14,13 @@ import android.widget.Toast;
 
 import com.Ohuang.ilivedata.LiveDataBus;
 import com.Ohuang.ilivedata.MyLiveData;
+import com.example.passwordmanager.Util.DESUtil;
 import com.example.passwordmanager.databinding.FragmentPsdBinding;
 import com.example.passwordmanager.db.AppDatabase;
 import com.example.passwordmanager.db.UserBean;
 import com.example.passwordmanager.db.UserBean2;
 import com.example.util.base_util.ClipboardUtils;
 import com.google.gson.Gson;
-import com.qmuiteam.qmui.widget.dialog.QMUITipDialog;
 
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;

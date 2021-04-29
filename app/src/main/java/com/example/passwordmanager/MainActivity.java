@@ -1,17 +1,11 @@
 package com.example.passwordmanager;
 
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.fragment.app.Fragment;
-import androidx.lifecycle.LiveData;
-import androidx.lifecycle.MutableLiveData;
-import androidx.lifecycle.Observer;
-
 import android.os.Bundle;
 import android.text.TextUtils;
-import android.util.Log;
 
+import androidx.fragment.app.Fragment;
+import androidx.lifecycle.Observer;
 
-import com.Ohuang.ilivedata.LiveDataBus;
 import com.Ohuang.ilivedata.MyLiveData;
 import com.example.passwordmanager.databinding.ActivityMainBinding;
 import com.example.util.base_util.SPUtil;
@@ -82,6 +76,6 @@ public class MainActivity extends BaseActivity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        Log.e(TAG, "onDestroy: ");
+
     }
 }

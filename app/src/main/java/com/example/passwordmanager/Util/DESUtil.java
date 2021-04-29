@@ -1,4 +1,4 @@
-package com.example.passwordmanager;
+package com.example.passwordmanager.Util;
 
 import java.security.Key;
 import java.security.SecureRandom;

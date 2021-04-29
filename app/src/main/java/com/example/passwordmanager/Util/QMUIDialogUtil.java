@@ -1,4 +1,4 @@
-package com.example.passwordmanager;
+package com.example.passwordmanager.Util;
 
 import android.app.Activity;
 import android.widget.Toast;

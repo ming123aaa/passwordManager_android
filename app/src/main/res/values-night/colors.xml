@@ -9,4 +9,5 @@
     <color name="white">#FFFFFFFF</color>
     <color name="textColor">#fff</color>
     <color name="backgroundColor">#f0000000</color>
+    <color name="editline">#00aaff</color>
 </resources>

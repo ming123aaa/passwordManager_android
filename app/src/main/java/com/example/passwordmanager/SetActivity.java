@@ -1,0 +1,429 @@
+package com.example.passwordmanager;
+
+import androidx.annotation.Nullable;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
+import androidx.core.content.FileProvider;
+import androidx.databinding.DataBindingUtil;
+import androidx.documentfile.provider.DocumentFile;
+
+import android.Manifest;
+import android.content.AsyncQueryHandler;
+import android.content.ContentResolver;
+import android.content.ContentValues;
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Environment;
+import android.os.ParcelFileDescriptor;
+import android.provider.MediaStore;
+import android.text.TextUtils;
+import android.util.Log;
+import android.view.View;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
+import android.widget.Toast;
+
+import com.example.passwordmanager.Util.Sys;
+import com.example.passwordmanager.databinding.ActivitySetBinding;
+import com.example.passwordmanager.db.AppDatabase;
+import com.example.passwordmanager.db.UserBean;
+import com.example.passwordmanager.db.UserDao;
+import com.google.gson.Gson;
+import com.google.gson.reflect.TypeToken;
+import com.qmuiteam.qmui.widget.dialog.QMUIDialog;
+import com.qmuiteam.qmui.widget.dialog.QMUITipDialog;
+
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileDescriptor;
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Date;
+import java.util.List;
+import java.util.Objects;
+import java.util.concurrent.Executor;
+import java.util.concurrent.Executors;
+
+public class SetActivity extends AppCompatActivity {
+
+    ActivitySetBinding dataBinding;
+    List<UserBean> list;
+    private String json;
+
+    boolean isPutting = false;
+    private String fileName = "密码管理.txt";
+    private Executor executor = Executors.newSingleThreadExecutor();
+
+    private static final int READ_REQUEST_CODE = 2;
+    private String textContent;
+    private QMUITipDialog tipDialog;
+
+    private String readJson;
+
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        dataBinding = ActivitySetBinding.inflate(getLayoutInflater());
+        setContentView(dataBinding.getRoot());
+        requestPower();
+        String[] listItems = new String[]{
+                "选择文件导入",
+                "数据导出",
+                "导出路径:DownLoad/passwordManager"
+
+        };
+        List<String> data = new ArrayList<>();
+
+        Collections.addAll(data, listItems);
+
+        dataBinding.listview.setAdapter(new ArrayAdapter<>(this, R.layout.simple_list_item, data));
+        dataBinding.listview.setOnItemClickListener(new AdapterView.OnItemClickListener() {
+            @Override
+            public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
+                switch (position) {
+                    case 0:
+                        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                        intent.setType("text/*");
+                        startActivityForResult(intent, READ_REQUEST_CODE);
+                        break;
+
+                    case 1:
+                        if (Sys.canClick()) {
+                            if (!isPutting) {
+                                isPutting = true;
+                                executor.execute(outputTask);
+                            } else {
+                                Toast.makeText(SetActivity.this, "正在导出...", Toast.LENGTH_SHORT).show();
+                            }
+                        }
+                        break;
+                }
+            }
+        });
+    }
+
+
+    //申请读写权限
+    public void requestPower() {
+//判断是否已经赋予权限
+
+        if (ContextCompat.checkSelfPermission(this,
+                Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                != PackageManager.PERMISSION_GRANTED) {
+            //如果应用之前请求过此权限但用户拒绝了请求，此方法将返回 true。
+            if (ActivityCompat.shouldShowRequestPermissionRationale(this,
+                    Manifest.permission.WRITE_EXTERNAL_STORAGE)) {
+                //这里可以写个对话框之类的项向用户解释为什么要申请权限，并在对话框的确认键后续再次申请权限.它在用户选择"不再询问"的情况下返回false
+
+            } else {
+                //申请权限，字符串数组内是一个或多个要申请的权限，1是申请权限结果的返回参数，在onRequestPermissionsResult可以得知申请结果
+                ActivityCompat.requestPermissions(this,
+                        new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE,}, 1);
+            }
+        }
+    }
+
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == READ_REQUEST_CODE) {
+            try {
+                textContent = data.getDataString();
+            }catch (NullPointerException e){
+                Toast.makeText(this, "用户没有选择文件", Toast.LENGTH_LONG).show();
+                return;
+            }
+
+            readJson = readFile();
+            if (TextUtils.isEmpty(readJson)) {
+                Toast.makeText(this, "文件读取失败", Toast.LENGTH_LONG).show();
+            } else {
+                executor.execute(insertTask);
+            }
+        }
+    }
+
+
+    private String readFile() {
+
+        StringBuilder stringBuilder = new StringBuilder();
+        InputStream inputStream = null;
+        BufferedReader reader = null;
+
+        try {
+            inputStream =
+                    getContentResolver().openInputStream(Uri.parse(textContent));
+            reader = new BufferedReader(
+                    new InputStreamReader(Objects.requireNonNull(inputStream)));
+
+            String line;
+            while ((line = reader.readLine()) != null) {
+                stringBuilder.append(line);
+            }
+
+            return stringBuilder.toString();
+        } catch (FileNotFoundException e) {
+            e.printStackTrace();
+        } catch (IOException e) {
+            e.printStackTrace();
+        } finally {
+            try {
+                if (inputStream != null) {
+                    inputStream.close();
+                }
+                if (reader != null) {
+                    reader.close();
+                }
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        }
+
+        return null;
+    }
+
+
+    private Runnable insertTask = new Runnable() {
+        @Override
+        public void run() {
+            Gson gson = new Gson();
+            List<UserBean> listBean = null;
+            try {
+                listBean = gson.fromJson(readJson, new TypeToken<List<UserBean>>() {
+                }.getType());
+            } catch (Exception e) {
+                SetActivity.this.runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        tipDialog = new QMUITipDialog.Builder(SetActivity.this)
+                                .setIconType(QMUITipDialog.Builder.ICON_TYPE_FAIL)
+                                .setTipWord("文件内容格式错误")
+                                .create();
+                        tipDialog.show();
+                        dataBinding.listview.postDelayed(new Runnable() {
+                            @Override
+                            public void run() {
+                                tipDialog.dismiss();
+                            }
+                        }, 1500);
+                    }
+                });
+                return;
+            }
+            if (listBean != null && listBean.size() > 0) {
+                UserDao userDao = AppDatabase.getInstance(SetActivity.this.getApplicationContext()).getUserDao();
+                for (UserBean userBean : listBean) {
+                    userBean.setId(0);
+                    userDao.insertUserBean(userBean);
+                }
+                SetActivity.this.runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        tipDialog = new QMUITipDialog.Builder(SetActivity.this)
+                                .setIconType(QMUITipDialog.Builder.ICON_TYPE_SUCCESS)
+                                .setTipWord("导入成功")
+                                .create();
+                        tipDialog.show();
+                        dataBinding.listview.postDelayed(new Runnable() {
+                            @Override
+                            public void run() {
+                                tipDialog.dismiss();
+                            }
+                        }, 1500);
+                    }
+                });
+
+            } else {
+                SetActivity.this.runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        tipDialog = new QMUITipDialog.Builder(SetActivity.this)
+                                .setIconType(QMUITipDialog.Builder.ICON_TYPE_FAIL)
+                                .setTipWord("没有数据可导入")
+                                .create();
+                        tipDialog.show();
+                        dataBinding.listview.postDelayed(new Runnable() {
+                            @Override
+                            public void run() {
+                                tipDialog.dismiss();
+                            }
+                        }, 1500);
+                    }
+                });
+            }
+
+        }
+    };
+
+
+    private Runnable outputTask = new Runnable() {
+        @Override
+        public void run() {
+            list = AppDatabase.getInstance(SetActivity.this.getApplicationContext()).getUserDao().loadAllUserBean();
+            if (list != null && list.size() > 0) {
+                Gson gson = new Gson();
+                json = gson.toJson(list);
+                outPutFile();
+                SetActivity.this.runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        Toast.makeText(SetActivity.this, fileName, Toast.LENGTH_LONG).show();
+                        tipDialog = new QMUITipDialog.Builder(SetActivity.this)
+                                .setIconType(QMUITipDialog.Builder.ICON_TYPE_SUCCESS)
+                                .setTipWord("导出成功")
+                                .create();
+                        tipDialog.show();
+                        dataBinding.listview.postDelayed(new Runnable() {
+                            @Override
+                            public void run() {
+                                tipDialog.dismiss();
+                            }
+                        }, 1500);
+                    }
+                });
+            } else {
+                SetActivity.this.runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        tipDialog = new QMUITipDialog.Builder(SetActivity.this)
+                                .setIconType(QMUITipDialog.Builder.ICON_TYPE_FAIL)
+                                .setTipWord("没有数据可导出")
+                                .create();
+                        tipDialog.show();
+                        dataBinding.listview.postDelayed(new Runnable() {
+                            @Override
+                            public void run() {
+                                tipDialog.dismiss();
+                            }
+                        }, 1500);
+                    }
+                });
+            }
+            isPutting = false;
+        }
+    };
+
+
+    private void outPutFile() {
+        fileName = "psd" + System.currentTimeMillis() + ".txt";
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+
+            Uri uri = insertFileIntoMediaStore(this, fileName, "text/*", "Download/passwordManager");
+            saveFile(this, uri);
+        } else {
+            saveFile2();
+        }
+    }
+
+
+    /**
+     * android 10以上
+     *
+     * @param context
+     * @param fileName
+     * @param fileType
+     * @param relativePath
+     * @return
+     */
+    //relativePath 包含某个媒体下的子路径   这里的fileName指文件名，不包含路径
+    private static Uri insertFileIntoMediaStore(Context context, String fileName, String fileType, String relativePath) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+            return null;
+        }
+        ContentResolver resolver = context.getContentResolver();
+        //设置文件参数到ContentValues中
+        ContentValues values = new ContentValues();
+        //设置文件名
+        values.put(MediaStore.Downloads.DISPLAY_NAME, fileName);
+
+        //设置文件类型
+        values.put(MediaStore.Downloads.MIME_TYPE, fileType);
+
+        //注意RELATIVE_PATH需要targetVersion=29
+        //故该方法只可在Android10的手机上执行
+        values.put(MediaStore.Downloads.RELATIVE_PATH, relativePath);
+        //EXTERNAL_CONTENT_URI代表外部存储器
+        Uri external = MediaStore.Downloads.EXTERNAL_CONTENT_URI;
+        //insertUri表示文件保存的uri路径
+        Uri insertUri = resolver.insert(external, values);
+        return insertUri;
+    }
+
+
+    private void saveFile2() {
+        String path = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS).getPath();
+        path = path + "/passwordManager/" ;
+        File file1 = new File(path);
+        if (!file1.exists()){
+            file1.mkdirs();
+        }
+        File file=new File(path,fileName);
+        FileOutputStream fileOutputStream = null;
+        try {
+            fileOutputStream = new FileOutputStream(file);
+            fileOutputStream.write(json.getBytes(StandardCharsets.UTF_8));
+            fileOutputStream.flush();
+        } catch (FileNotFoundException e) {
+            e.printStackTrace();
+        } catch (IOException e) {
+            e.printStackTrace();
+        } finally {
+            try {
+                if (fileOutputStream != null) {
+                    fileOutputStream.close();
+                }
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        }
+
+    }
+
+
+    private void saveFile(Context context, Uri insertUri) {
+        if (insertUri == null) {
+            return;
+        }
+        ContentResolver resolver = context.getContentResolver();
+        String mFilePath = insertUri.toString();
+
+        OutputStream os = null;
+        try {
+            os = resolver.openOutputStream(insertUri);
+            if (os == null) {
+                return;
+            }
+            os.write(json.getBytes(StandardCharsets.UTF_8));
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        } finally {
+            try {
+                if (os != null) {
+                    os.close();
+                }
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        }
+    }
+
+
+}

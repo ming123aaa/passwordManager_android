@@ -2,14 +2,12 @@ package com.example.passwordmanager;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.Observer;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
@@ -29,6 +27,7 @@ import android.widget.Toast;
 
 import com.Ohuang.ilivedata.LiveDataBus;
 import com.Ohuang.ilivedata.MyLiveData;
+import com.example.passwordmanager.Util.QMUIDialogUtil;
 import com.example.passwordmanager.databinding.ActivityListBinding;
 import com.example.passwordmanager.db.AppDatabase;
 import com.example.passwordmanager.db.UserBean;
@@ -36,7 +35,9 @@ import com.example.util.base_util.ClipboardUtils;
 import com.qmuiteam.qmui.recyclerView.QMUIRVItemSwipeAction;
 import com.qmuiteam.qmui.recyclerView.QMUISwipeAction;
 import com.qmuiteam.qmui.recyclerView.QMUISwipeViewHolder;
+import com.qmuiteam.qmui.skin.QMUISkinManager;
 import com.qmuiteam.qmui.util.QMUIDisplayHelper;
+import com.qmuiteam.qmui.widget.dialog.QMUIBottomSheet;
 import com.qmuiteam.qmui.widget.dialog.QMUIDialog;
 import com.qmuiteam.qmui.widget.dialog.QMUIDialogAction;
 import com.qmuiteam.qmui.widget.dialog.QMUITipDialog;
@@ -70,9 +71,9 @@ public class ListActivity extends BaseActivity {
 
     private void initView() {
         activityListBinding.imageAdd.setOnClickListener(v -> {
-            Intent intent = new Intent(this, PsdActivity.class);
-            intent.putExtra("isAdd", true);
-            startActivity(intent);
+            showSimpleBottomSheetList(
+                    false, false,   false, false);
+
         });
 
 
@@ -297,6 +298,45 @@ public class ListActivity extends BaseActivity {
             }
         });
 
+    }
+
+
+    // ================================ 生成不同类型的BottomSheet
+    private void showSimpleBottomSheetList(boolean gravityCenter,
+                                           boolean addCancelBtn,
+                                           boolean allowDragDismiss,
+                                           boolean withMark) {
+        QMUIBottomSheet.BottomListSheetBuilder builder = new QMUIBottomSheet.BottomListSheetBuilder(this);
+        builder.setGravityCenter(gravityCenter)
+                .setSkinManager(QMUISkinManager.defaultInstance(this))
+                .setAddCancelBtn(addCancelBtn)
+                .setAllowDrag(allowDragDismiss)
+                .setNeedRightMark(withMark)
+                .setOnSheetItemClickListener(new QMUIBottomSheet.BottomListSheetBuilder.OnSheetItemClickListener() {
+                    @Override
+                    public void onClick(QMUIBottomSheet dialog, View itemView, int position, String tag) {
+                        dialog.dismiss();
+                      switch (position){
+                          case 0:
+                              Intent intent = new Intent(ListActivity.this, PsdActivity.class);
+                              intent.putExtra("isAdd", true);
+                              startActivity(intent);
+                              break;
+                          case 1:
+                              Intent intent2 = new Intent(ListActivity.this, SetActivity.class);
+                              startActivity(intent2);
+                              break;
+                      }
+                    }
+                });
+        if(withMark){
+            builder.setCheckedIndex(40);
+        }
+
+        builder.addItem("手动添加数据");
+        builder.addItem("文件导入和导出数据");
+
+        builder.build().show();
     }
 
 
