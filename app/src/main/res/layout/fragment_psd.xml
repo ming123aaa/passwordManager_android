@@ -93,7 +93,7 @@
                     android:layout_height="match_parent"
                     android:hint="输入账号"
                     android:textColor="@color/textColor"
-                    android:maxLength="20" />
+                    android:maxLength="30" />
 
             </com.google.android.material.textfield.TextInputLayout>
             <TextView
@@ -120,7 +120,7 @@
                     android:layout_height="match_parent"
                     android:hint="输入密码"
                     android:textColor="@color/textColor"
-                    android:maxLength="20" />
+                    android:maxLength="30" />
 
             </com.google.android.material.textfield.TextInputLayout>
 
