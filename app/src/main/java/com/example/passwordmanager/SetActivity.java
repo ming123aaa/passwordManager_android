@@ -28,6 +28,7 @@ import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Toast;
 
+import com.example.passwordmanager.Util.DESUtil;
 import com.example.passwordmanager.Util.Sys;
 import com.example.passwordmanager.databinding.ActivitySetBinding;
 import com.example.passwordmanager.db.AppDatabase;
@@ -39,6 +40,8 @@ import com.qmuiteam.qmui.widget.dialog.QMUIDialog;
 import com.qmuiteam.qmui.widget.dialog.QMUITipDialog;
 
 import java.io.BufferedReader;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileDescriptor;
 import java.io.FileInputStream;
@@ -48,6 +51,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
+import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -73,6 +77,10 @@ public class SetActivity extends AppCompatActivity {
     private QMUITipDialog tipDialog;
 
     private String readJson;
+
+    private byte[] writeByte;
+
+    private final  String key="ohuangyyds";
 
 
     @Override
@@ -151,6 +159,7 @@ public class SetActivity extends AppCompatActivity {
             }
 
             readJson = readFile();
+
             if (TextUtils.isEmpty(readJson)) {
                 Toast.makeText(this, "文件读取失败", Toast.LENGTH_LONG).show();
             } else {
@@ -162,22 +171,28 @@ public class SetActivity extends AppCompatActivity {
 
     private String readFile() {
 
-        StringBuilder stringBuilder = new StringBuilder();
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
         InputStream inputStream = null;
-        BufferedReader reader = null;
+
 
         try {
             inputStream =
                     getContentResolver().openInputStream(Uri.parse(textContent));
-            reader = new BufferedReader(
-                    new InputStreamReader(Objects.requireNonNull(inputStream)));
 
-            String line;
-            while ((line = reader.readLine()) != null) {
-                stringBuilder.append(line);
+            byte[] buffer = new byte[1024];
+
+            int len=0;
+            while ((len = inputStream.read(buffer)) != -1) {
+                baos.write(buffer, 0, len);
             }
+            byte[] b = baos.toByteArray();
 
-            return stringBuilder.toString();
+            byte[] c=DESUtil.DESDecrypt(key,b);
+            String s="";
+            if (c!=null) {
+                s = new String(c);
+            }
+            return s;
         } catch (FileNotFoundException e) {
             e.printStackTrace();
         } catch (IOException e) {
@@ -187,9 +202,7 @@ public class SetActivity extends AppCompatActivity {
                 if (inputStream != null) {
                     inputStream.close();
                 }
-                if (reader != null) {
-                    reader.close();
-                }
+
             } catch (IOException e) {
                 e.printStackTrace();
             }
@@ -279,6 +292,7 @@ public class SetActivity extends AppCompatActivity {
             if (list != null && list.size() > 0) {
                 Gson gson = new Gson();
                 json = gson.toJson(list);
+                writeByte= DESUtil.DESEncrypt(key,json);
                 outPutFile();
                 SetActivity.this.runOnUiThread(new Runnable() {
                     @Override
@@ -378,7 +392,7 @@ public class SetActivity extends AppCompatActivity {
         FileOutputStream fileOutputStream = null;
         try {
             fileOutputStream = new FileOutputStream(file);
-            fileOutputStream.write(json.getBytes(StandardCharsets.UTF_8));
+            fileOutputStream.write(writeByte);
             fileOutputStream.flush();
         } catch (FileNotFoundException e) {
             e.printStackTrace();
@@ -410,7 +424,7 @@ public class SetActivity extends AppCompatActivity {
             if (os == null) {
                 return;
             }
-            os.write(json.getBytes(StandardCharsets.UTF_8));
+            os.write(writeByte);
 
         } catch (Exception e) {
             e.printStackTrace();
