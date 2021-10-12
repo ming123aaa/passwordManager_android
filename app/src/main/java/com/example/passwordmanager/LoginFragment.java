@@ -1,6 +1,9 @@
 package com.example.passwordmanager;
 
+import android.app.KeyguardManager;
 import android.content.Intent;
+import android.hardware.fingerprint.FingerprintManager;
+import android.os.Build;
 import android.os.Bundle;
 
 import androidx.fragment.app.Fragment;
@@ -9,19 +12,25 @@ import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Toast;
 
 
 import com.Ohuang.ilivedata.MyLiveData;
+import com.example.passwordmanager.Util.FingerprintUtil;
 import com.example.passwordmanager.Util.QMUIDialogUtil;
+import com.example.passwordmanager.Util.Sys;
 import com.example.passwordmanager.databinding.FragmentLoginBinding;
+import com.example.passwordmanager.dialog.FingerprintDialogFragment;
 import com.example.util.base_util.SPUtil;
 import com.qmuiteam.qmui.widget.dialog.QMUIDialog;
 import com.qmuiteam.qmui.widget.dialog.QMUIDialogAction;
 
 
 public class LoginFragment extends Fragment {
-    FragmentLoginBinding fragmentLoginBinding;
+    private FragmentLoginBinding fragmentLoginBinding;
     private View root;
+    private FingerprintDialogFragment fingerprintDialogFragment;
+
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
@@ -59,8 +68,24 @@ public class LoginFragment extends Fragment {
             showDialog();
         });
 
-        fragmentLoginBinding.tvRechange.setOnClickListener(v->{
-            MyLiveData.getInstance().with("startFg",Fragment.class).setValue(new rechangePsdFragment());
+        fragmentLoginBinding.tvRechange.setOnClickListener(v -> {
+            MyLiveData.getInstance().with("startFg", Fragment.class).setValue(new ChangePsdFragment());
+        });
+
+        fingerprintDialogFragment = new FingerprintDialogFragment(new FingerprintDialogFragment.CallBack() {
+            @Override
+            public void onSucceed() {
+                startActivity(new Intent(getContext(), ListActivity.class));
+                getActivity().finish();
+                Toast.makeText(getContext(), "指纹验证成功", Toast.LENGTH_LONG).show();
+            }
+        });
+        fragmentLoginBinding.imageIcon.setOnClickListener(v -> {
+            if (Sys.fingerprintType==0&&FingerprintUtil.supportFingerprint(getContext())) {
+                if (!fingerprintDialogFragment.isAdded()) {
+                    fingerprintDialogFragment.show(getChildFragmentManager());
+                }
+            }
         });
     }
 
@@ -77,4 +102,6 @@ public class LoginFragment extends Fragment {
                     }
                 });
     }
+
+
 }

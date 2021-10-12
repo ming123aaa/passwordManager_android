@@ -333,8 +333,8 @@ public class ListActivity extends BaseActivity {
             builder.setCheckedIndex(40);
         }
 
-        builder.addItem("手动添加数据");
-        builder.addItem("文件导入和导出数据");
+        builder.addItem("添加数据");
+        builder.addItem("设置");
 
         builder.build().show();
     }

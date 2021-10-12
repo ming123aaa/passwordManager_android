@@ -16,7 +16,7 @@ import com.example.passwordmanager.databinding.FragmentRechangePsdBinding;
 import com.example.util.base_util.SPUtil;
 
 
-public class rechangePsdFragment extends Fragment {
+public class ChangePsdFragment extends Fragment {
     FragmentRechangePsdBinding fragmentRechangePsdBinding;
     private View root;
 

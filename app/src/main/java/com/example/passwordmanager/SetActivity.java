@@ -29,14 +29,19 @@ import android.widget.ArrayAdapter;
 import android.widget.Toast;
 
 import com.example.passwordmanager.Util.DESUtil;
+import com.example.passwordmanager.Util.QMUIDialogUtil;
 import com.example.passwordmanager.Util.Sys;
+import com.example.passwordmanager.Util.TimeUtil;
 import com.example.passwordmanager.databinding.ActivitySetBinding;
 import com.example.passwordmanager.db.AppDatabase;
 import com.example.passwordmanager.db.UserBean;
 import com.example.passwordmanager.db.UserDao;
+import com.example.passwordmanager.dialog.EditTextDialogFragment;
+import com.example.util.base_util.SPUtil;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import com.qmuiteam.qmui.widget.dialog.QMUIDialog;
+import com.qmuiteam.qmui.widget.dialog.QMUIDialogAction;
 import com.qmuiteam.qmui.widget.dialog.QMUITipDialog;
 
 import java.io.BufferedReader;
@@ -80,8 +85,48 @@ public class SetActivity extends AppCompatActivity {
 
     private byte[] writeByte;
 
-    private final  String key="ohuangyyds";
+    private String key = "ohuangyyds";
+    private final String key0 = "ohuangyyds";
 
+    private EditTextDialogFragment outputDialog = new EditTextDialogFragment("设置一个密码", new EditTextDialogFragment.CallBack() {
+        @Override
+        public void onClick(String s) {
+            if (Sys.canClick()) {
+                if (!isPutting) {
+                    key = getKey(s);
+                    isPutting = true;
+                    executor.execute(outputTask);
+                } else {
+                    Toast.makeText(SetActivity.this, "正在导出...", Toast.LENGTH_SHORT).show();
+                }
+            }
+        }
+    });
+    private EditTextDialogFragment inputDialog = new EditTextDialogFragment("请输入密码", new EditTextDialogFragment.CallBack() {
+        @Override
+        public void onClick(String s) {
+            readJson = readFile(getKey(s));
+
+            if (TextUtils.isEmpty(readJson)) {
+                Toast.makeText(SetActivity.this, "文件读取失败或密码错误", Toast.LENGTH_LONG).show();
+            } else {
+                executor.execute(insertTask);
+            }
+        }
+    });
+
+    private String getKey(String s) {
+        if (TextUtils.isEmpty(s)) {
+            return key0;
+        }
+        if (s.length() >= 8) {
+            return s.substring(0, 8);
+        } else {
+            int l = s.length();
+            return s.substring(0, l) + key0.substring(0, 8 - l);
+        }
+
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -92,9 +137,12 @@ public class SetActivity extends AppCompatActivity {
         String[] listItems = new String[]{
                 "选择文件导入",
                 "数据导出",
-                "导出路径:DownLoad/passwordManager"
+                "指纹开关设置",
+                "数据导出路径:DownLoad/passwordManager",
+
 
         };
+
         List<String> data = new ArrayList<>();
 
         Collections.addAll(data, listItems);
@@ -112,12 +160,31 @@ public class SetActivity extends AppCompatActivity {
 
                     case 1:
                         if (Sys.canClick()) {
-                            if (!isPutting) {
-                                isPutting = true;
-                                executor.execute(outputTask);
-                            } else {
-                                Toast.makeText(SetActivity.this, "正在导出...", Toast.LENGTH_SHORT).show();
+                            if (!outputDialog.isAdded()) {
+                                outputDialog.show(getSupportFragmentManager(), "outputDialog");
+
                             }
+                        }
+                        break;
+                    case 2:
+                        if (Sys.fingerprintType == 0) {
+                            QMUIDialogUtil.showMessagePositiveDialog(SetActivity.this, "关闭指纹", "是否要关闭指纹登录功能", new QMUIDialogAction.ActionListener() {
+                                @Override
+                                public void onClick(QMUIDialog dialog, int index) {
+                                    SPUtil.put(getApplication(), "fingerprintType", 1);
+                                    Sys.fingerprintType = (int) SPUtil.get(getApplicationContext(), "fingerprintType", 0);
+                                    dialog.dismiss();
+                                }
+                            });
+                        } else {
+                            QMUIDialogUtil.showMessagePositiveDialog(SetActivity.this, "打开指纹", "是否要打开指纹登录功能", new QMUIDialogAction.ActionListener() {
+                                @Override
+                                public void onClick(QMUIDialog dialog, int index) {
+                                    SPUtil.put(getApplication(), "fingerprintType", 0);
+                                    Sys.fingerprintType = (int) SPUtil.get(getApplicationContext(), "fingerprintType", 0);
+                                    dialog.dismiss();
+                                }
+                            });
                         }
                         break;
                 }
@@ -153,23 +220,19 @@ public class SetActivity extends AppCompatActivity {
         if (requestCode == READ_REQUEST_CODE) {
             try {
                 textContent = data.getDataString();
-            }catch (NullPointerException e){
+            } catch (NullPointerException e) {
                 Toast.makeText(this, "用户没有选择文件", Toast.LENGTH_LONG).show();
                 return;
             }
 
-            readJson = readFile();
-
-            if (TextUtils.isEmpty(readJson)) {
-                Toast.makeText(this, "文件读取失败", Toast.LENGTH_LONG).show();
-            } else {
-                executor.execute(insertTask);
+            if (!inputDialog.isAdded()) {
+                inputDialog.show(getSupportFragmentManager(), "inputDialog");
             }
         }
     }
 
 
-    private String readFile() {
+    private String readFile(String key0) {
 
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
         InputStream inputStream = null;
@@ -181,15 +244,15 @@ public class SetActivity extends AppCompatActivity {
 
             byte[] buffer = new byte[1024];
 
-            int len=0;
+            int len = 0;
             while ((len = inputStream.read(buffer)) != -1) {
                 baos.write(buffer, 0, len);
             }
             byte[] b = baos.toByteArray();
 
-            byte[] c=DESUtil.DESDecrypt(key,b);
-            String s="";
-            if (c!=null) {
+            byte[] c = DESUtil.DESDecrypt(key0, b);
+            String s = "";
+            if (c != null) {
                 s = new String(c);
             }
             return s;
@@ -226,7 +289,7 @@ public class SetActivity extends AppCompatActivity {
                     public void run() {
                         tipDialog = new QMUITipDialog.Builder(SetActivity.this)
                                 .setIconType(QMUITipDialog.Builder.ICON_TYPE_FAIL)
-                                .setTipWord("文件内容格式错误")
+                                .setTipWord("密码错误或文件错误")
                                 .create();
                         tipDialog.show();
                         dataBinding.listview.postDelayed(new Runnable() {
@@ -292,7 +355,7 @@ public class SetActivity extends AppCompatActivity {
             if (list != null && list.size() > 0) {
                 Gson gson = new Gson();
                 json = gson.toJson(list);
-                writeByte= DESUtil.DESEncrypt(key,json);
+                writeByte = DESUtil.DESEncrypt(key, json);
                 outPutFile();
                 SetActivity.this.runOnUiThread(new Runnable() {
                     @Override
@@ -335,7 +398,9 @@ public class SetActivity extends AppCompatActivity {
 
 
     private void outPutFile() {
-        fileName = "psd" + System.currentTimeMillis() + ".txt";
+        long l = System.currentTimeMillis();
+        String date = TimeUtil.stampToDate(l + "");
+        fileName = "psd_" + date + ".txt";
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
 
@@ -383,12 +448,12 @@ public class SetActivity extends AppCompatActivity {
 
     private void saveFile2() {
         String path = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS).getPath();
-        path = path + "/passwordManager/" ;
+        path = path + "/passwordManager/";
         File file1 = new File(path);
-        if (!file1.exists()){
+        if (!file1.exists()) {
             file1.mkdirs();
         }
-        File file=new File(path,fileName);
+        File file = new File(path, fileName);
         FileOutputStream fileOutputStream = null;
         try {
             fileOutputStream = new FileOutputStream(file);

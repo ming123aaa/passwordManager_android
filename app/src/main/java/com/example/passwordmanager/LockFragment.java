@@ -11,7 +11,10 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Toast;
 
+import com.example.passwordmanager.Util.FingerprintUtil;
+import com.example.passwordmanager.Util.Sys;
 import com.example.passwordmanager.databinding.FragmentLockBinding;
+import com.example.passwordmanager.dialog.FingerprintDialogFragment;
 import com.example.util.base_util.SPUtil;
 
 
@@ -30,7 +33,7 @@ public class LockFragment extends Fragment {
         initView();
         return root;
     }
-
+    private FingerprintDialogFragment fingerprintDialogFragment;
     private void initView() {
         fragmentLockBinding.imageClose.setOnClickListener(v -> {
             getActivity().finish();
@@ -52,6 +55,23 @@ public class LockFragment extends Fragment {
             getActivity().finish();
 
         });
+        fragmentLockBinding.imageIcon.setOnClickListener(v->{
+            if (Sys.fingerprintType==0&&FingerprintUtil.supportFingerprint(getContext())){
+                if (!fingerprintDialogFragment.isAdded()){
+                    fingerprintDialogFragment.show(getChildFragmentManager());
+                }
+            }
+        });
+        fingerprintDialogFragment=new FingerprintDialogFragment(new FingerprintDialogFragment.CallBack() {
+            @Override
+            public void onSucceed() {
+                Toast.makeText(getContext(), "已解除锁定", Toast.LENGTH_LONG).show();
+                SPUtil.put(getContext(), "isLock", false);
+                getActivity().finish();
+            }
+        });
+
+
 
         long time= (long) SPUtil.get(getContext(),"time",0L);
         long t=System.currentTimeMillis();
