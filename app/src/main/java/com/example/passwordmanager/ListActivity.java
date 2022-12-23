@@ -2,12 +2,14 @@ package com.example.passwordmanager;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.cardview.widget.CardView;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.Observer;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
@@ -72,7 +74,7 @@ public class ListActivity extends BaseActivity {
     private void initView() {
         activityListBinding.imageAdd.setOnClickListener(v -> {
             showSimpleBottomSheetList(
-                    false, false,   false, false);
+                    false, false, false, false);
 
         });
 
@@ -105,10 +107,10 @@ public class ListActivity extends BaseActivity {
                     executorService.execute(new Runnable() {
                         @Override
                         public void run() {
-                            UserBean userBean=AppDatabase.getInstance(getApplicationContext())
+                            UserBean userBean = AppDatabase.getInstance(getApplicationContext())
                                     .getUserDao()
                                     .getUserById(userBeanList.get(selected.getAdapterPosition()).getId());
-                            LiveDataBus.get().with("startPsdActivity",UserBean.class).postValue(userBean);
+                            LiveDataBus.get().with("startPsdActivity", UserBean.class).postValue(userBean);
                         }
                     });
 
@@ -141,7 +143,7 @@ public class ListActivity extends BaseActivity {
         activityListBinding.searchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
             @Override
             public boolean onQueryTextSubmit(String query) {
-                if (handler.hasMessages(1)){
+                if (handler.hasMessages(1)) {
                     handler.removeMessages(1);
                 }
                 executorService.execute(new Runnable() {
@@ -167,16 +169,16 @@ public class ListActivity extends BaseActivity {
 
             @Override
             public boolean onQueryTextChange(String newText) {
-                if (handler.hasMessages(1)){
+                if (handler.hasMessages(1)) {
                     handler.removeMessages(1);
                 }
                 if (TextUtils.isEmpty(newText)) {
                     loadAllData();
                 } else {
-                    Message message=new Message();
-                    message.what=1;
-                    message.obj=newText;
-                    handler.sendMessageDelayed(message,1000);
+                    Message message = new Message();
+                    message.what = 1;
+                    message.obj = newText;
+                    handler.sendMessageDelayed(message, 1000);
 
                 }
                 return false;
@@ -188,9 +190,9 @@ public class ListActivity extends BaseActivity {
     private Handler handler = new Handler(new Handler.Callback() {
         @Override
         public boolean handleMessage(@NonNull Message msg) {
-            switch (msg.what){
+            switch (msg.what) {
                 case 1:
-                    String sName= (String) msg.obj;
+                    String sName = (String) msg.obj;
                     executorService.execute(new Runnable() {
                         @Override
                         public void run() {
@@ -210,7 +212,8 @@ public class ListActivity extends BaseActivity {
                     });
                     break;
 
-                default:break;
+                default:
+                    break;
             }
 
             return true;
@@ -250,7 +253,7 @@ public class ListActivity extends BaseActivity {
         });
 
 
-        LiveDataBus.get().with("startPsdActivity",UserBean.class).observe(this, new Observer<UserBean>() {
+        LiveDataBus.get().with("startPsdActivity", UserBean.class).observe(this, new Observer<UserBean>() {
             @Override
             public void onChanged(UserBean userBean) {
                 Intent intent = new Intent(ListActivity.this, PsdActivity.class);
@@ -316,20 +319,20 @@ public class ListActivity extends BaseActivity {
                     @Override
                     public void onClick(QMUIBottomSheet dialog, View itemView, int position, String tag) {
                         dialog.dismiss();
-                      switch (position){
-                          case 0:
-                              Intent intent = new Intent(ListActivity.this, PsdActivity.class);
-                              intent.putExtra("isAdd", true);
-                              startActivity(intent);
-                              break;
-                          case 1:
-                              Intent intent2 = new Intent(ListActivity.this, SetActivity.class);
-                              startActivity(intent2);
-                              break;
-                      }
+                        switch (position) {
+                            case 0:
+                                Intent intent = new Intent(ListActivity.this, PsdActivity.class);
+                                intent.putExtra("isAdd", true);
+                                startActivity(intent);
+                                break;
+                            case 1:
+                                Intent intent2 = new Intent(ListActivity.this, SetActivity.class);
+                                startActivity(intent2);
+                                break;
+                        }
                     }
                 });
-        if(withMark){
+        if (withMark) {
             builder.setCheckedIndex(40);
         }
 
@@ -398,18 +401,31 @@ public class ListActivity extends BaseActivity {
         }
 
         @Override
-        public void onBindViewHolder(@NonNull QMUISwipeViewHolder holder, int position) {
+        public void onBindViewHolder(@NonNull QMUISwipeViewHolder holder, @SuppressLint("RecyclerView") int position) {
             TextView textView_name = holder.itemView.findViewById(R.id.tv_name);
             TextView textView_username = holder.itemView.findViewById(R.id.tv_username);
             TextView textView_psd = holder.itemView.findViewById(R.id.tv_password);
             ImageView imageView_copy_user = holder.itemView.findViewById(R.id.img_copy_user);
             ImageView imageView_copy_psd = holder.itemView.findViewById(R.id.img_copy_psd);
             CheckBox checkBox_show = holder.itemView.findViewById(R.id.checkbox_show);
+            CardView cardView = holder.itemView.findViewById(R.id.cardView);
+
 
             textView_name.setText(mData.get(position).getName());
             textView_username.setText(mData.get(position).getUsername());
             textView_psd.setText("********");
-
+            cardView.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    new Thread(() -> {
+                        UserBean userBean = AppDatabase.getInstance(getApplicationContext())
+                                .getUserDao()
+                                .getUserById(mData.get(position).getId());
+                        MyLiveData.getInstance().with("showPsd", UserBean.class).postValue(userBean);
+                    }).start();
+                    startActivity(new Intent(ListActivity.this, ShowPsdActivity.class));
+                }
+            });
             imageView_copy_psd.setOnClickListener(v -> {
                 ClipboardUtils.copyText(mData.get(position).getPassword(), ListActivity.this);
                 Toast.makeText(ListActivity.this, "已复制到粘贴板", Toast.LENGTH_SHORT).show();
@@ -439,15 +455,15 @@ public class ListActivity extends BaseActivity {
         }
     }
 
-    private Long time=0L;
+    private Long time = 0L;
 
     @Override
     public void onBackPressed() {
-        if (System.currentTimeMillis()-time<2000) {
+        if (System.currentTimeMillis() - time < 2000) {
             super.onBackPressed();
-        }else {
-            time=System.currentTimeMillis();
-            Toast.makeText(ListActivity.this,"再按一下退出程序",Toast.LENGTH_SHORT).show();
+        } else {
+            time = System.currentTimeMillis();
+            Toast.makeText(ListActivity.this, "再按一下退出程序", Toast.LENGTH_SHORT).show();
         }
     }
 }

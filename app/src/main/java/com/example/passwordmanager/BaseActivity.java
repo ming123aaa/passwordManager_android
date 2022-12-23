@@ -12,7 +12,7 @@ import android.widget.EditText;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.example.base.base_ac.BaseAc;
+
 
 public class BaseActivity extends AppCompatActivity {
 
