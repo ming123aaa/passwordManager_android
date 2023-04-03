@@ -66,6 +66,8 @@
                     android:layout_height="match_parent"
                     android:hint="设置一个name"
                     android:maxLength="50"
+                    android:maxLines="1"
+                    android:inputType="text"
                     android:textColor="@color/textColor" />
 
             </com.google.android.material.textfield.TextInputLayout>
@@ -94,6 +96,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:hint="输入账号"
+                    android:maxLines="1"
+                    android:inputType="text"
                     android:maxLength="50"
                     android:textColor="@color/textColor" />
 
@@ -124,6 +128,8 @@
                     android:layout_height="match_parent"
                     android:hint="输入密码"
                     android:maxLength="50"
+                    android:maxLines="1"
+                    android:inputType="text"
                     android:textColor="@color/textColor" />
 
             </com.google.android.material.textfield.TextInputLayout>

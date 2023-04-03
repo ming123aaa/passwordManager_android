@@ -4,12 +4,8 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
-import androidx.core.content.FileProvider;
-import androidx.databinding.DataBindingUtil;
-import androidx.documentfile.provider.DocumentFile;
 
 import android.Manifest;
-import android.content.AsyncQueryHandler;
 import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Context;
@@ -19,10 +15,8 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
-import android.os.ParcelFileDescriptor;
 import android.provider.MediaStore;
 import android.text.TextUtils;
-import android.util.Log;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
@@ -44,26 +38,16 @@ import com.qmuiteam.qmui.widget.dialog.QMUIDialog;
 import com.qmuiteam.qmui.widget.dialog.QMUIDialogAction;
 import com.qmuiteam.qmui.widget.dialog.QMUITipDialog;
 
-import java.io.BufferedReader;
-import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
-import java.io.FileDescriptor;
-import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.InputStreamReader;
 import java.io.OutputStream;
-import java.nio.ByteBuffer;
-import java.nio.charset.StandardCharsets;
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Date;
 import java.util.List;
-import java.util.Objects;
 import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 
@@ -73,7 +57,7 @@ public class SetActivity extends AppCompatActivity {
     List<UserBean> list;
     private String json;
 
-    boolean isPutting = false;
+    boolean isIOUse = false;
     private String fileName = "密码管理.txt";
     private Executor executor = Executors.newSingleThreadExecutor();
 
@@ -92,9 +76,9 @@ public class SetActivity extends AppCompatActivity {
         @Override
         public void onClick(String s) {
             if (Sys.canClick()) {
-                if (!isPutting) {
+                if (!isIOUse) {
                     key = getKey(s);
-                    isPutting = true;
+                    isIOUse = true;
                     executor.execute(outputTask);
                 } else {
                     Toast.makeText(SetActivity.this, "正在导出...", Toast.LENGTH_SHORT).show();
@@ -138,6 +122,7 @@ public class SetActivity extends AppCompatActivity {
                 "选择文件导入",
                 "数据导出",
                 "指纹开关设置",
+                "导出为.html(不支持导入只能用于查看)",
                 "数据导出路径:DownLoad/passwordManager",
 
 
@@ -185,6 +170,12 @@ public class SetActivity extends AppCompatActivity {
                                     dialog.dismiss();
                                 }
                             });
+                        }
+                        break;
+                    case 3:
+                        if (Sys.canClick()&&!isIOUse) {
+                            isIOUse =true;
+                            executor.execute(outToHtml);
                         }
                         break;
                 }
@@ -347,6 +338,50 @@ public class SetActivity extends AppCompatActivity {
         }
     };
 
+    private Runnable outToHtml =new Runnable() {
+        @Override
+        public void run() {
+            list = AppDatabase.getInstance(SetActivity.this.getApplicationContext()).getUserDao().loadAllUserBean();
+            if (list != null && list.size() > 0) {
+                toHtml(list);
+                SetActivity.this.runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        Toast.makeText(SetActivity.this, fileName, Toast.LENGTH_LONG).show();
+                        tipDialog = new QMUITipDialog.Builder(SetActivity.this)
+                                .setIconType(QMUITipDialog.Builder.ICON_TYPE_SUCCESS)
+                                .setTipWord("导出成功")
+                                .create();
+                        tipDialog.show();
+                        dataBinding.listview.postDelayed(new Runnable() {
+                            @Override
+                            public void run() {
+                                tipDialog.dismiss();
+                            }
+                        }, 1500);
+                    }
+                });
+            } else {
+                SetActivity.this.runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        tipDialog = new QMUITipDialog.Builder(SetActivity.this)
+                                .setIconType(QMUITipDialog.Builder.ICON_TYPE_FAIL)
+                                .setTipWord("没有数据可导出")
+                                .create();
+                        tipDialog.show();
+                        dataBinding.listview.postDelayed(new Runnable() {
+                            @Override
+                            public void run() {
+                                tipDialog.dismiss();
+                            }
+                        }, 1500);
+                    }
+                });
+            }
+            isIOUse = false;
+        }
+    };
 
     private Runnable outputTask = new Runnable() {
         @Override
@@ -392,10 +427,61 @@ public class SetActivity extends AppCompatActivity {
                     }
                 });
             }
-            isPutting = false;
+            isIOUse = false;
         }
     };
 
+
+    private String toHtmlString(String s){
+        if (s!=null) {
+            return s.replace("\n","<br/>");
+        }
+        return "";
+    }
+    private void toHtml(List<UserBean> data){
+        StringBuffer stringBuffer=new StringBuffer();
+        stringBuffer.append("<!DOCTYPE html>\n" +
+                "<html>\n" +
+                "\t<head>\n" +
+                "\t\t<meta charset=\"utf-8\">\n" +
+                "\t\t<title></title>\n" +
+                "\t</head>\n" +
+                "\t<body>\n" +
+                "\t\t<table border=\"1\" cellspacing=\"0\" align=\"center\">");
+
+        stringBuffer.append("<tr>\n");
+        stringBuffer.append("<td>").append(toHtmlString("名称")).append("</td>").append("\n");
+        stringBuffer.append("<td>").append(toHtmlString("账号")).append("</td>").append("\n");
+        stringBuffer.append("<td>").append(toHtmlString("密码")).append("</td>").append("\n");
+        stringBuffer.append("<td>").append(toHtmlString("内容")).append("</td>").append("\n");
+        stringBuffer.append("</tr>\n");
+        for (int i = 0; i < data.size(); i++) {
+            UserBean userBean = data.get(i);
+            stringBuffer.append("<tr>\n");
+            stringBuffer.append("<td>").append(toHtmlString(userBean.getName())).append("</td>").append("\n");
+            stringBuffer.append("<td>").append(toHtmlString(userBean.getUsername())).append("</td>").append("\n");
+            stringBuffer.append("<td>").append(toHtmlString(userBean.getPassword())).append("</td>").append("\n");
+            stringBuffer.append("<td>").append(toHtmlString(userBean.getContent())).append("</td>").append("\n");
+            stringBuffer.append("</tr>\n");
+        }
+
+        stringBuffer.append("\t</table>\n" +
+                "\t</body>\n" +
+                "</html>");
+        byte[] writeByte=stringBuffer.toString().getBytes();
+
+        long l = System.currentTimeMillis();
+        String date = TimeUtil.stampToDate(l + "");
+        fileName = "psd_" + date + ".html";
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+
+            Uri uri = insertFileIntoMediaStore(this, fileName, "text/*", "Download/passwordManager");
+            saveFile(this, uri,writeByte);
+        } else {
+            saveFile2(fileName,writeByte);
+        }
+    }
 
     private void outPutFile() {
         long l = System.currentTimeMillis();
@@ -405,9 +491,9 @@ public class SetActivity extends AppCompatActivity {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
 
             Uri uri = insertFileIntoMediaStore(this, fileName, "text/*", "Download/passwordManager");
-            saveFile(this, uri);
+            saveFile(this, uri,writeByte);
         } else {
-            saveFile2();
+            saveFile2(fileName,writeByte);
         }
     }
 
@@ -446,7 +532,7 @@ public class SetActivity extends AppCompatActivity {
     }
 
 
-    private void saveFile2() {
+    private void saveFile2(String fileName, byte[] writeByte) {
         String path = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS).getPath();
         path = path + "/passwordManager/";
         File file1 = new File(path);
@@ -476,7 +562,7 @@ public class SetActivity extends AppCompatActivity {
     }
 
 
-    private void saveFile(Context context, Uri insertUri) {
+    private void saveFile(Context context, Uri insertUri,byte[] writeByte) {
         if (insertUri == null) {
             return;
         }
