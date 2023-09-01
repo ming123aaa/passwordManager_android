@@ -8,7 +8,9 @@ import androidx.lifecycle.MutableLiveData;
 
 import java.util.HashMap;
 
-
+/**
+ * 粘性
+ */
 public class MyLiveData {
 
     private HashMap<String, MutableLiveData<Object>> map;

@@ -12,7 +12,9 @@ import java.lang.reflect.Method;
 import java.util.HashMap;
 import java.util.Map;
 
-
+/**
+ * 非粘性
+ */
 public class LiveDataBus {
     private final Map<String, BusMutableLiveData<Object>> bus;
 

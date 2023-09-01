@@ -33,18 +33,15 @@ public interface UserDao {
     LiveData<List<UserBean>> loadLiveDataOfAllUserBean();
 
     @SuppressWarnings(RoomWarnings.CURSOR_MISMATCH)
-    @Query("SELECT id,name,username,password FROM user")
+    @Query("SELECT id,name,username,password,secretKey FROM user")
     LiveData<List<UserBean>> loadLiveDataOfAllUser();
 
     @Query("SELECT * FROM user WHERE id=:id")
     UserBean getUserById(int id);
 
-    @SuppressWarnings(RoomWarnings.CURSOR_MISMATCH)
-    @Query("SELECT id,name,username,password FROM user WHERE name=:sname")
-    LiveData<List<UserBean>> getUserBeanForName(String sname);
 
     @SuppressWarnings(RoomWarnings.CURSOR_MISMATCH)
-    @Query("SELECT id,name,username,password FROM user WHERE name Like '%'||:sname||'%'")
+    @Query("SELECT id,name,username,password,secretKey FROM user WHERE name Like '%'||:sname||'%'")
     LiveData<List<UserBean>> vagueSearchForName(String sname);
 
 

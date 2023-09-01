@@ -39,7 +39,6 @@
                     android:id="@+id/et_name"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:maxLength="50"
                     android:textSize="@dimen/font_size_18"
                     android:textColor="@color/editline"
                     android:textIsSelectable="true" />
@@ -69,7 +68,6 @@
                     android:id="@+id/et_username"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:maxLength="50"
                     android:textSize="@dimen/font_size_18"
                     android:textColor="@color/editline"
                     android:textIsSelectable="true" />
@@ -100,12 +98,38 @@
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:textIsSelectable="true"
-                    android:maxLength="50"
                     android:textSize="@dimen/font_size_18"
                     android:textColor="@color/editline" />
 
             </com.google.android.material.textfield.TextInputLayout>
+            <TextView
+                android:id="@+id/tv_secretKey"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="@dimen/widget_size_10"
+                android:layout_marginTop="@dimen/widget_size_15"
+                android:text="secretKey(有些app需要2FA验证):"
+                android:textColor="@color/textColor"
+                android:textSize="@dimen/font_size_18"
+                app:layout_constraintTop_toBottomOf="@id/input3" />
 
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/input4"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/widget_size_10"
+                android:layout_marginTop="@dimen/widget_size_10"
+                app:layout_constraintTop_toBottomOf="@+id/tv_secretKey">
+
+                <TextView
+                    android:id="@+id/et_secretKey"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:textIsSelectable="true"
+                    android:textSize="@dimen/font_size_18"
+                    android:textColor="@color/editline" />
+
+            </com.google.android.material.textfield.TextInputLayout>
             <TextView
                 android:id="@+id/tv_qtnl"
                 android:layout_width="match_parent"
@@ -115,7 +139,7 @@
                 android:text="其他内容:"
                 android:textColor="@color/textColor"
                 android:textSize="@dimen/font_size_18"
-                app:layout_constraintTop_toBottomOf="@id/input3" />
+                app:layout_constraintTop_toBottomOf="@id/input4" />
 
             <TextView
                 android:id="@+id/et_content"
@@ -124,7 +148,6 @@
                 android:layout_marginHorizontal="@dimen/widget_size_10"
                 android:layout_marginTop="@dimen/widget_size_15"
                 android:gravity="left|top"
-                android:maxLength="2000"
                 android:minHeight="@dimen/widget_size_400"
                 android:textSize="@dimen/font_size_18"
                 android:textIsSelectable="true"

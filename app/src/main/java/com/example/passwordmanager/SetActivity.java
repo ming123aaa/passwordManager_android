@@ -275,21 +275,18 @@ public class SetActivity extends AppCompatActivity {
                 listBean = gson.fromJson(readJson, new TypeToken<List<UserBean>>() {
                 }.getType());
             } catch (Exception e) {
-                SetActivity.this.runOnUiThread(new Runnable() {
-                    @Override
-                    public void run() {
-                        tipDialog = new QMUITipDialog.Builder(SetActivity.this)
-                                .setIconType(QMUITipDialog.Builder.ICON_TYPE_FAIL)
-                                .setTipWord("密码错误或文件错误")
-                                .create();
-                        tipDialog.show();
-                        dataBinding.listview.postDelayed(new Runnable() {
-                            @Override
-                            public void run() {
-                                tipDialog.dismiss();
-                            }
-                        }, 1500);
-                    }
+                SetActivity.this.runOnUiThread(() -> {
+                    tipDialog = new QMUITipDialog.Builder(SetActivity.this)
+                            .setIconType(QMUITipDialog.Builder.ICON_TYPE_FAIL)
+                            .setTipWord("密码错误或文件错误")
+                            .create();
+                    tipDialog.show();
+                    dataBinding.listview.postDelayed(new Runnable() {
+                        @Override
+                        public void run() {
+                            tipDialog.dismiss();
+                        }
+                    }, 1500);
                 });
                 return;
             }
@@ -299,39 +296,33 @@ public class SetActivity extends AppCompatActivity {
                     userBean.setId(0);
                     userDao.insertUserBean(userBean);
                 }
-                SetActivity.this.runOnUiThread(new Runnable() {
-                    @Override
-                    public void run() {
-                        tipDialog = new QMUITipDialog.Builder(SetActivity.this)
-                                .setIconType(QMUITipDialog.Builder.ICON_TYPE_SUCCESS)
-                                .setTipWord("导入成功")
-                                .create();
-                        tipDialog.show();
-                        dataBinding.listview.postDelayed(new Runnable() {
-                            @Override
-                            public void run() {
-                                tipDialog.dismiss();
-                            }
-                        }, 1500);
-                    }
+                SetActivity.this.runOnUiThread(() -> {
+                    tipDialog = new QMUITipDialog.Builder(SetActivity.this)
+                            .setIconType(QMUITipDialog.Builder.ICON_TYPE_SUCCESS)
+                            .setTipWord("导入成功")
+                            .create();
+                    tipDialog.show();
+                    dataBinding.listview.postDelayed(new Runnable() {
+                        @Override
+                        public void run() {
+                            tipDialog.dismiss();
+                        }
+                    }, 1500);
                 });
 
             } else {
-                SetActivity.this.runOnUiThread(new Runnable() {
-                    @Override
-                    public void run() {
-                        tipDialog = new QMUITipDialog.Builder(SetActivity.this)
-                                .setIconType(QMUITipDialog.Builder.ICON_TYPE_FAIL)
-                                .setTipWord("没有数据可导入")
-                                .create();
-                        tipDialog.show();
-                        dataBinding.listview.postDelayed(new Runnable() {
-                            @Override
-                            public void run() {
-                                tipDialog.dismiss();
-                            }
-                        }, 1500);
-                    }
+                SetActivity.this.runOnUiThread(() -> {
+                    tipDialog = new QMUITipDialog.Builder(SetActivity.this)
+                            .setIconType(QMUITipDialog.Builder.ICON_TYPE_FAIL)
+                            .setTipWord("没有数据可导入")
+                            .create();
+                    tipDialog.show();
+                    dataBinding.listview.postDelayed(new Runnable() {
+                        @Override
+                        public void run() {
+                            tipDialog.dismiss();
+                        }
+                    }, 1500);
                 });
             }
 
@@ -344,22 +335,19 @@ public class SetActivity extends AppCompatActivity {
             list = AppDatabase.getInstance(SetActivity.this.getApplicationContext()).getUserDao().loadAllUserBean();
             if (list != null && list.size() > 0) {
                 toHtml(list);
-                SetActivity.this.runOnUiThread(new Runnable() {
-                    @Override
-                    public void run() {
-                        Toast.makeText(SetActivity.this, fileName, Toast.LENGTH_LONG).show();
-                        tipDialog = new QMUITipDialog.Builder(SetActivity.this)
-                                .setIconType(QMUITipDialog.Builder.ICON_TYPE_SUCCESS)
-                                .setTipWord("导出成功")
-                                .create();
-                        tipDialog.show();
-                        dataBinding.listview.postDelayed(new Runnable() {
-                            @Override
-                            public void run() {
-                                tipDialog.dismiss();
-                            }
-                        }, 1500);
-                    }
+                SetActivity.this.runOnUiThread(() -> {
+                    Toast.makeText(SetActivity.this, fileName, Toast.LENGTH_LONG).show();
+                    tipDialog = new QMUITipDialog.Builder(SetActivity.this)
+                            .setIconType(QMUITipDialog.Builder.ICON_TYPE_SUCCESS)
+                            .setTipWord("导出成功")
+                            .create();
+                    tipDialog.show();
+                    dataBinding.listview.postDelayed(new Runnable() {
+                        @Override
+                        public void run() {
+                            tipDialog.dismiss();
+                        }
+                    }, 1500);
                 });
             } else {
                 SetActivity.this.runOnUiThread(new Runnable() {
@@ -454,6 +442,7 @@ public class SetActivity extends AppCompatActivity {
         stringBuffer.append("<td>").append(toHtmlString("账号")).append("</td>").append("\n");
         stringBuffer.append("<td>").append(toHtmlString("密码")).append("</td>").append("\n");
         stringBuffer.append("<td>").append(toHtmlString("内容")).append("</td>").append("\n");
+        stringBuffer.append("<td>").append(toHtmlString("secretKey")).append("</td>").append("\n");
         stringBuffer.append("</tr>\n");
         for (int i = 0; i < data.size(); i++) {
             UserBean userBean = data.get(i);
@@ -462,6 +451,7 @@ public class SetActivity extends AppCompatActivity {
             stringBuffer.append("<td>").append(toHtmlString(userBean.getUsername())).append("</td>").append("\n");
             stringBuffer.append("<td>").append(toHtmlString(userBean.getPassword())).append("</td>").append("\n");
             stringBuffer.append("<td>").append(toHtmlString(userBean.getContent())).append("</td>").append("\n");
+            stringBuffer.append("<td>").append(toHtmlString(userBean.getSecretKey())).append("</td>").append("\n");
             stringBuffer.append("</tr>\n");
         }
 

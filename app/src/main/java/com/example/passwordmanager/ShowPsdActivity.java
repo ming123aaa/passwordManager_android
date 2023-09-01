@@ -25,6 +25,7 @@ public class ShowPsdActivity extends BaseActivity {
                 binding.etUsername.setText(userBean.getUsername());
                 binding.etPassword.setText(userBean.getPassword());
                 binding.etContent.setText(userBean.getContent());
+                binding.etSecretKey.setText(userBean.getSecretKey());
             }
         });
     }

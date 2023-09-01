@@ -149,7 +149,7 @@ public class ListActivity extends BaseActivity {
                 executorService.execute(new Runnable() {
                     @Override
                     public void run() {
-                        listLiveData = AppDatabase.getInstance(getApplicationContext()).getUserDao().getUserBeanForName(query);
+                        listLiveData = AppDatabase.getInstance(getApplicationContext()).getUserDao().vagueSearchForName(query);
                         ListActivity.this.runOnUiThread(new Runnable() {
                             @Override
                             public void run() {
@@ -409,8 +409,19 @@ public class ListActivity extends BaseActivity {
             ImageView imageView_copy_psd = holder.itemView.findViewById(R.id.img_copy_psd);
             CheckBox checkBox_show = holder.itemView.findViewById(R.id.checkbox_show);
             CardView cardView = holder.itemView.findViewById(R.id.cardView);
-
-
+            TextView tv_go2fa=holder.itemView.findViewById(R.id.tv_go2fa);
+            UserBean userBean = mData.get(position);
+            if (TextUtils.isEmpty(userBean.getSecretKey())){
+                tv_go2fa.setVisibility(View.GONE);
+            }else {
+                tv_go2fa.setVisibility(View.VISIBLE);
+                tv_go2fa.setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        Get2FACodeActivity.start(ListActivity.this,userBean.getName(),userBean.getSecretKey());
+                    }
+                });
+            }
             textView_name.setText(mData.get(position).getName());
             textView_username.setText(mData.get(position).getUsername());
             textView_psd.setText("********");

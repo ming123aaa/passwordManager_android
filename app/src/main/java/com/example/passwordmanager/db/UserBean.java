@@ -17,6 +17,8 @@ public class UserBean {
 
     private String content;
 
+    private String secretKey; //用于2fa验证
+
     public UserBean() {
 
     }
@@ -27,20 +29,22 @@ public class UserBean {
     }
 
     @Ignore
-    public UserBean(int id, String name, String username, String password, String content) {
+    public UserBean(int id, String name, String username, String password, String content,String secretKey) {
         this.id = id;
         this.name = name;
         this.username = username;
         this.password = password;
         this.content = content;
+        this.secretKey=secretKey;
     }
 
     @Ignore
-    public UserBean(String name, String username, String password, String content) {
+    public UserBean(String name, String username, String password, String content,String secretKey) {
         this.name = name;
         this.username = username;
         this.password = password;
         this.content = content;
+        this.secretKey=secretKey;
     }
 
     public int getId() {
@@ -81,6 +85,14 @@ public class UserBean {
 
     public void setContent(String content) {
         this.content = content;
+    }
+
+    public String getSecretKey() {
+        return secretKey;
+    }
+
+    public void setSecretKey(String secretKey) {
+        this.secretKey = secretKey;
     }
 
     @Override
