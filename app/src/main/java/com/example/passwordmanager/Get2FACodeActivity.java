@@ -19,6 +19,8 @@ import com.example.passwordmanager.databinding.ActivityShowPsdBinding;
 import com.example.util.base_util.ClipboardUtils;
 
 import java.lang.ref.WeakReference;
+import java.util.ArrayList;
+import java.util.List;
 
 public class Get2FACodeActivity extends BaseActivity {
 
@@ -86,13 +88,32 @@ public class Get2FACodeActivity extends BaseActivity {
         long l = System.currentTimeMillis()/1000;
         try {
             int totp = TOTP.generateTOTP(secretKey, l);
-            binding.tvCode.setText(""+totp);
+            binding.tvCode.setText(getSixCode(totp));
         }catch (Exception e){
             e.printStackTrace();
             binding.tvCode.setText("生成失败:"+e.toString());
         }
         int time= (int) (30-(l%30));
         binding.tvTime.setText(time+"秒后刷新");
+    }
+
+    /**
+     * 获取6位code  避免前面为0的时候不显示
+     * @param toptp
+     * @return
+     */
+    String getSixCode(int toptp){
+        List<String> list=new ArrayList<>();
+        for (int i = 0; i < 6; i++) {
+            int num=toptp%10;
+            toptp=toptp/10;
+            list.add(0,num+"");
+        }
+        StringBuilder stringBuffer=new StringBuilder();
+        for (String s : list) {
+            stringBuffer.append(s);
+        }
+        return stringBuffer.toString();
     }
 
 
