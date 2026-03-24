@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">密码管理</string>
+    <!-- TODO: Remove or change this placeholder text -->
+    <string name="hello_blank_fragment">Hello blank fragment</string>
+    
+    <!-- Fingerprint Dialog -->
+    <string name="fingerprint_icon">指纹图标</string>
+    <string name="please_verify_fingerprint">请验证指纹</string>
+    <string name="verify_failed_retry">验证失败，请再试一次</string>
+    <string name="verify_success">验证成功</string>
+    <string name="cancel">取消</string>
+    <string name="fingerprint_not_supported">不支持指纹识别</string>
+</resources>

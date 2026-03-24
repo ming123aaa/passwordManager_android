@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.USE_FINGERPRINT" />
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+
+    <application
+        android:name=".App"
+        android:allowBackup="true"
+        android:icon="@mipmap/icon_hj"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/icon_hj"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.AppCompat.Light.NoActionBar"> <!-- Make sure Theme exists or default -->
+
+        <activity android:name=".MainActivity" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity android:name=".ListActivity" android:exported="true" />
+        <activity android:name=".PsdActivity" android:exported="true" />
+        <activity android:name=".SetActivity" android:exported="true" />
+        <activity android:name=".ShowPsdActivity" android:exported="true" />
+        <activity android:name=".Get2FACodeActivity" android:exported="true" />
+        <activity android:name=".RandomPasswordActivity" android:exported="true" />
+    </application>
+
+</manifest>
