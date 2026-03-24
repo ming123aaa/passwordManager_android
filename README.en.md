@@ -23,19 +23,19 @@ This is a password management application for the Android platform, designed to 
 - **Dependency Injection**: No third-party DI framework is used; objects are initialized using traditional methods.
 - **Network Requests**: No network request-related code is involved in the current project.
 - **Image Loading**: Uses Glide for image loading and caching.
-- **UI Library**: Some UI components are implemented based on the QMUI library.
+- **UI Library**: Uses Jetpack Compose to implement modern declarative UI, replacing traditional XML layouts.
 
 ## Developer Guide
 
 ### Build Environment
 
-- Android Studio 4.0+
-- Gradle plugin version 7.x
-- JDK 11
+- Android Studio Arctic Fox (2020.3.1) or higher
+- Gradle plugin version 8.x
+- JDK 11 or higher
 
 ### Third-Party Libraries
 
-- [QMUI_Android](https://github.com/Tencent/QMUI_Android): Provides rich UI components.
+- [Jetpack Compose](https://developer.android.com/jetpack/compose): Modern declarative UI toolkit.
 - [Glide](https://github.com/bumptech/glide): Used for image loading and caching.
 
 ### License

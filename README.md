@@ -29,13 +29,13 @@
 
 ### 构建环境
 
-- Android Studio 4.0+
-- Gradle 插件版本 7.x
-- JDK 11
+- Android Studio Arctic Fox (2020.3.1) 或更高版本
+- Gradle 插件版本 8.x
+- JDK 11 或更高版本
 
 ### 第三方库
 
-- [QMUI_Android](https://github.com/Tencent/QMUI_Android)：提供丰富的 UI 组件。
+- [Jetpack Compose](https://developer.android.com/jetpack/compose): Modern declarative UI toolkit.
 - [Glide](https://github.com/bumptech/glide)：用于图片加载和缓存。
 
 ### 许可证
