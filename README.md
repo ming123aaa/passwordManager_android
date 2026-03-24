@@ -33,15 +33,4 @@
 - Gradle 插件版本 8.x
 - JDK 11 或更高版本
 
-### 第三方库
 
-- [Jetpack Compose](https://developer.android.com/jetpack/compose): Modern declarative UI toolkit.
-- [Glide](https://github.com/bumptech/glide)：用于图片加载和缓存。
-
-### 许可证
-
-本项目遵循 MIT 许可证，请参阅 LICENSE 文件获取详细信息。
-
----
-
-该项目由 [Gitee](https://gitee.com) 提供代码托管服务。欢迎贡献代码或提出建议！
