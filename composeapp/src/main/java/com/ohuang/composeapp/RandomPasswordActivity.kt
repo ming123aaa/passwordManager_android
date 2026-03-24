@@ -5,6 +5,8 @@ import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
@@ -15,6 +17,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.util.base_util.ClipboardUtils
@@ -34,10 +37,9 @@ class RandomPasswordActivity : AppCompatActivity() {
 }
 
 
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun RandomPasswordScreen(goBack:()-> Unit) {
+fun RandomPasswordScreen(goBack: () -> Unit) {
     val context = LocalContext.current
     var passwordLength by remember { mutableStateOf(12) }
     var includeUppercase by remember { mutableStateOf(true) }
@@ -51,7 +53,7 @@ fun RandomPasswordScreen(goBack:()-> Unit) {
             TopAppBar(
                 title = { Text("随机密码生成") },
                 navigationIcon = {
-                    IconButton(onClick = {  goBack() }) {
+                    IconButton(onClick = { goBack() }) {
                         Icon(Icons.Default.ArrowBack, contentDescription = "返回")
                     }
                 }
@@ -93,7 +95,13 @@ fun RandomPasswordScreen(goBack:()-> Unit) {
                         Toast.makeText(context, "请至少选择一种字符类型", Toast.LENGTH_SHORT).show()
                         return@Button
                     }
-                    generatedPassword = generatePassword(passwordLength, includeUppercase, includeLowercase, includeNumbers, includeSymbols)
+                    generatedPassword = generatePassword(
+                        passwordLength,
+                        includeUppercase,
+                        includeLowercase,
+                        includeNumbers,
+                        includeSymbols
+                    )
                 },
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -109,7 +117,11 @@ fun RandomPasswordScreen(goBack:()-> Unit) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(16.dp),
+                            .padding(16.dp)
+                            .clickable {
+                                ClipboardUtils.copyText(generatedPassword, context)
+                                Toast.makeText(context, "已复制到粘贴板", Toast.LENGTH_SHORT).show()
+                            },
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
@@ -117,12 +129,13 @@ fun RandomPasswordScreen(goBack:()-> Unit) {
                             modifier = Modifier.weight(1f),
                             fontWeight = FontWeight.Medium
                         )
-                        IconButton(onClick = {
-                            ClipboardUtils.copyText(generatedPassword, context)
-                            Toast.makeText(context, "已复制到粘贴板", Toast.LENGTH_SHORT).show()
-                        }) {
-                            Icon(Icons.Default.Done, contentDescription = "复制")
-                        }
+
+                        Image(
+                            painter = painterResource(R.mipmap.icon_copy),
+                            modifier = Modifier.size(25.dp), contentDescription = "复制"
+                        )
+
+
                     }
                 }
             }

@@ -3,6 +3,7 @@ package com.ohuang.composeapp
 import android.content.Context
 import android.os.Bundle
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.layout.*
@@ -13,10 +14,12 @@ import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.*
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.lifecycleScope
 import com.Ohuang.ilivedata.LiveDataBus
@@ -105,6 +108,21 @@ fun PsdScreen(
     var showErrorDialog by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf("") }
     var showDeleteConfirm by remember { mutableStateOf(false) }
+    var showExitConfirm by remember { mutableStateOf(false) }
+    var hasChanges by remember { mutableStateOf(false) }
+
+    // 检查是否有修改
+    fun checkForChanges() {
+        hasChanges = name != initialUserBean?.name ||
+                username != initialUserBean?.username ||
+                password != initialUserBean?.password ||
+                url != initialUserBean?.url ||
+                content != initialUserBean?.content ||
+                secretKey != initialUserBean?.secretKey
+    }
+    BackHandler(enabled = hasChanges) {
+        showExitConfirm = true
+    }
 
     Scaffold(
         topBar = {
@@ -113,7 +131,13 @@ fun PsdScreen(
                 navigationIcon = {
                     Row {
 
-                        IconButton(onClick = onBack) {
+                        IconButton(onClick = {
+                            if (hasChanges) {
+                                showExitConfirm = true
+                            } else {
+                                onBack()
+                            }
+                        }) {
                             Icon(Icons.Default.ArrowBack, contentDescription = "Back")
                         }
                     }
@@ -158,42 +182,60 @@ fun PsdScreen(
         ) {
             OutlinedTextField(
                 value = name,
-                onValueChange = { name = it },
+                onValueChange = { 
+                    name = it 
+                    checkForChanges()
+                },
                 label = { Text("标题 (如: 某某银行)") },
                 modifier = Modifier.fillMaxWidth()
             )
 
             OutlinedTextField(
                 value = username,
-                onValueChange = { username = it },
+                onValueChange = { 
+                    username = it 
+                    checkForChanges()
+                },
                 label = { Text("账号/邮箱/手机号 *") },
                 modifier = Modifier.fillMaxWidth()
             )
 
             OutlinedTextField(
                 value = password,
-                onValueChange = { password = it },
+                onValueChange = { 
+                    password = it 
+                    checkForChanges()
+                },
                 label = { Text("密码 *") },
                 modifier = Modifier.fillMaxWidth()
             )
 
             OutlinedTextField(
                 value = url,
-                onValueChange = { url = it },
+                onValueChange = { 
+                    url = it 
+                    checkForChanges()
+                },
                 label = { Text("网址 (可选)") },
                 modifier = Modifier.fillMaxWidth()
             )
 
             OutlinedTextField(
                 value = secretKey,
-                onValueChange = { secretKey = it },
+                onValueChange = { 
+                    secretKey = it 
+                    checkForChanges()
+                },
                 label = { Text("2FA Auth Key (可选)") },
                 modifier = Modifier.fillMaxWidth()
             )
 
             OutlinedTextField(
                 value = content,
-                onValueChange = { content = it },
+                onValueChange = { 
+                    content = it 
+                    checkForChanges()
+                },
                 label = { Text("备注信息 (可选)") },
                 modifier = Modifier
                     .fillMaxWidth()
@@ -231,6 +273,50 @@ fun PsdScreen(
             },
             dismissButton = {
                 TextButton(onClick = { showDeleteConfirm = false }) { Text("取消") }
+            }
+        )
+    }
+
+    if (showExitConfirm) {
+        AlertDialog(
+            onDismissRequest = { showExitConfirm = false },
+            title = { Text("提示") },
+            text = { Text("是否保存修改？") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showExitConfirm = false
+                        // 保存修改
+                        val user = initialUserBean ?: UserBean()
+                        user.name = name.ifEmpty { "标题" }
+                        user.username = username
+                        user.password = password
+                        user.url = url
+                        user.content = content
+                        user.secretKey = secretKey
+                        onSave(user)
+                    },
+                    modifier = Modifier.padding(8.dp),
+                    colors = ButtonDefaults.textButtonColors(
+                        contentColor = MaterialTheme.colorScheme.primary
+                    )
+                ) {
+                    Text("保存", fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = {
+                        showExitConfirm = false
+                        onBack()
+                    },
+                    modifier = Modifier.padding(8.dp),
+                    colors = ButtonDefaults.textButtonColors(
+                        contentColor = MaterialTheme.colorScheme.error
+                    )
+                ) {
+                    Text("不保存", fontWeight = FontWeight.Bold)
+                }
             }
         )
     }
